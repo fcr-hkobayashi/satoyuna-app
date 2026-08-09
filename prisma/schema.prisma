@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model Category {
+  id           String           @id @default(cuid())
+  name         String
+  type         TransactionType
+  color        String           @default("#6b7280")
+  transactions Transaction[]
+  createdAt    DateTime         @default(now())
+
+  @@unique([name, type])
+}
+
+model Transaction {
+  id         String           @id @default(cuid())
+  date       DateTime
+  amount     Int
+  type       TransactionType
+  memo       String?
+  category   Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId String
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([date])
+  @@index([categoryId])
+}
